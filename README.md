@@ -191,6 +191,102 @@ networks:
     + **Nota**: Abrir Bloc de notas como Administrador.
     + http://laravel-ddd.test:8080
 
+12. Subir el proyecto a GitHub:
+    ```bash
+    git init
+    git add .
+    git commit -m "Proyecto Laravel en blanco"
+    git branch -M main
+    git remote add origin git@github.com:petrix12/laravel_ddd2025.git
+    git push -u origin main
+    ```
+    + **Nota**: previamente es necesario vrear un repositorio en GitHub
+
+## Preparación del proyecto
+1. Eliminar las migraciones presentes en **database/migrations**.
+2. Ingresar al contenedor:
+    ```bash
+    docker compose exec -u root -it app bash
+    ```
+3. Ejecutar las siguientes migraciones:
+    ```bash
+    php artisan make:migration users_table
+    php artisan make:migration tasks_table
+    ```
+4. Establecer los métodos up y down de la tabla **users**:
+    ```php
+    // ...
+    public function up(): void
+    {
+        Schema::create('users', function (Blueprint $table) {
+            $table->increments('id');
+            $table->string('user_name', 45);
+            $table->string('first_name', 45);
+            $table->string('last_name', 45);
+            $table->string('email', 125)->unique();
+            $table->string('password', 125);
+            $table->timestamps();
+        });
+    }
+    // ...
+    public function down(): void
+    {
+        Schema::drop('users');
+    }
+    // ...
+    ```
+5. Establecer los métodos up y down de la tabla **tasks**:
+    ```php
+    // ...
+    public function up(): void
+    {
+        Schema::create('tasks', function (Blueprint $table) {
+            $table->increments('id');
+            $table->string('task', 45);
+            $table->text('description');
+            $table->integer('status');
+            $table->integer('user_id')->unsigned();
+            $table->foreign('user_id')->references('id')->on('users');
+            $table->timestamps();
+        });
+    }
+    // ...
+    public function down(): void
+    {
+        Schema::drop('tasks');
+    }
+    // ...    
+    ```
+6. Ejecutar migraciones:
+    ```bash
+    php artisan migrate
+    ```
+7. mm
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## ------------------------------------- BORRAR LUEGO
+
 11. Correr las migraciones:
     ```bash
     docker compose exec -u root app php artisan migrate
@@ -232,12 +328,3 @@ networks:
         php artisan migrate
         ```
 
-12. Subir el proyecto a GitHub:
-    ```bash
-    git init
-    git add .
-    git commit -m "Proyecto Laravel en blanco"
-    git branch -M main
-    git remote add origin git@github.com:petrix12/laravel_blanco_dockerizado.git
-    git push -u origin main
-    ```
