@@ -261,39 +261,173 @@ networks:
     ```bash
     php artisan migrate
     ```
-7. mm
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-## ------------------------------------- BORRAR LUEGO
-
-11. Correr las migraciones:
+## Poblar la base de datos con datos de prueba
+1. Crear seeders:
     ```bash
-    docker compose exec -u root app php artisan migrate
+    php artisan make:seeder UserSeeder
+    php artisan make:seeder TaskSeeder
     ```
+2. Programar seeder **UserSeeder**:
+    ```php
+    <?php
+
+    namespace Database\Seeders;
+
+    use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+    use Illuminate\Database\Seeder;
+    use Illuminate\Support\Facades\DB; 
+    use Carbon\Carbon;
+    use Illuminate\Support\Str;
+
+    class UserSeeder extends Seeder
+    {
+        /**
+        * Run the database seeds.
+        */
+        public function run(): void
+        {
+            for ($index = 0; $index < 11; $index++) {
+                DB::table('users')->insert([
+                    'user_name' => 'default' . $index,
+                    'first_name' => 'default',
+                    'last_name' => 'default',
+                    'email' => Str::random(10) .'@default.com',
+                    'password' => password_hash('default', PASSWORD_DEFAULT),
+                    'created_at' => Carbon::now(),
+                    'updated_at' => Carbon::now()
+                ]);
+            }
+        }
+    }    
+    ```
+3. Programar seeder **TaskSeeder**:
+    ```php
+    <?php
+
+    namespace Database\Seeders;
+
+    use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+    use Illuminate\Database\Seeder;
+    use Illuminate\Support\Facades\DB; 
+    use Carbon\Carbon;
+    use Illuminate\Support\Str;
+
+    class TaskSeeder extends Seeder
+    {
+        /**
+        * Run the database seeds.
+        */
+        public function run(): void
+        {
+            for ($index = 0; $index < 11; $index++) {
+                DB::table('tasks')->insert([
+                    'task' => Str::random(10),
+                    'description' => Str::random(20),
+                    'status' => 1,
+                    'user_id' => rand(1, 5),
+                    'created_at' => Carbon::now(),
+                    'updated_at' => Carbon::now()
+                ]);
+            }
+        }
+    }    
+    ```
+4. Modificar **database/seeders/DatabaseSeeder.php**:
+    ```php
+    <?php
+
+    namespace Database\Seeders;
+
+    use App\Models\User;
+    use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+    use Illuminate\Database\Seeder;
+    use Database\Seeders\{UserSeeder, TaskSeeder};
+
+    class DatabaseSeeder extends Seeder
+    {
+        use WithoutModelEvents;
+
+        /**
+        * Seed the application's database.
+        */
+        public function run(): void
+        {
+            $this->call([
+                UserSeeder::class,
+                TaskSeeder::class
+            ]);
+        }
+    }    
+    ```
+5. Ejecutar los seeder:
+    ```bash
+    php artisan db:seed
+    ```
+6. mmm
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## ------------------------------------- NO DOCUMENTAR POR AHORA
+
+### Cambiar el color del prompt de un contenedor
+1. Temporal:
+    ```bash
+    export PS1="\[\e[32m\]\u@\h:\w\$ \[\e[0m\]"
+    ```
+2. Semi permanente (mientras viva el contenedor):
+    ```bash
+    echo 'export PS1="\[\e[32m\]\u@\h:\w\$ \[\e[0m\]"' >> ~/.bashrc
+    root@b4afd7849925:/var/www$ source ~/.bashrc
+    ```
+3. Permanente:
+    ```Dockerfile
+    # En tu Dockerfile, agrega esta línea:
+    RUN echo 'export PS1="\[\e[33m\]\u@\h:\w\$ \[\e[0m\]"' >> /root/.bashrc
+
+    # Si tu contenedor usa otro usuario, por ejemplo www-data, agrega también:
+    RUN echo 'export PS1="\[\e[33m\]\u@\h:\w\$ \[\e[0m\]"' >> /home/www-data/.bashrc
+
+    # Ejemplo completo:
+    FROM php:8.2-fpm
+
+    RUN echo 'export PS1="\[\e[32m\]\u@\h:\w\$ \[\e[0m\]"' >> /root/.bashrc
+    ```
++ Colores disponibles:
+
+Color       | Código
+------------|------------
+Negro       | \[\e[30m\]
+Rojo	    | \[\e[31m\]
+Verde	    | \[\e[32m\]
+Amarillo    | \[\e[33m\]
+Azul	    | \[\e[34m\]
+Magenta	    | \[\e[35m\]
+Cyan	    | \[\e[36m\]
+Blanco	    | \[\e[37m\]
+
+
+### Fragmentos huerfanos
 11. Instalar autenticación (login, registro, logout):
     + Para ingresar en la terminal del contenedor:
         ```bash
